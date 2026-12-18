@@ -1,0 +1,203 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String   @id @default(cuid())
+  studentId        String   @unique
+  passwordHash     String
+  name             String
+  major            String
+  entryYear        Int
+  bio              String?
+  avatarColor      String   @default("#4F46E5")
+  trustScore       Float    @default(4.5)
+  xp               Int      @default(0)
+  level            Int      @default(1)
+  streakWeeks      Int      @default(0)
+  creditLimit      Float    @default(-1.0)
+  availabilityJson String   @default("{}")
+  createdAt        DateTime @default(now())
+
+  skills              UserSkill[]
+  courses             MiniCourse[]
+  cycleParticipations CycleParticipant[]
+  providedSessions    Session[]          @relation("ProviderSessions")
+  receivedSessions    Session[]          @relation("ReceiverSessions")
+  ledgerEntries       LedgerEntry[]
+  sentMessages        ChatMessage[]
+  givenReviews        Review[]           @relation("ReviewerReviews")
+  receivedReviews     Review[]           @relation("RevieweeReviews")
+  badges              UserBadge[]
+}
+
+model CanonicalSkill {
+  id          String @id @default(cuid())
+  slug        String @unique
+  titleFa     String
+  category    String
+  aliasesJson String @default("[]")
+  baseTier    Int    @default(1)
+  iconName    String @default("BookOpen")
+
+  userSkills UserSkill[]
+  courses    MiniCourse[]
+  sessions   Session[]
+}
+
+model UserSkill {
+  id          String  @id @default(cuid())
+  userId      String
+  skillId     String
+  type        String
+  proficiency String  @default("INTERMEDIATE")
+  mode        String  @default("BOTH")
+  isActive    Boolean @default(true)
+
+  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skill CanonicalSkill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, skillId, type])
+}
+
+model MiniCourse {
+  id            String  @id @default(cuid())
+  userId        String
+  skillId       String
+  title         String
+  description   String?
+  durationUnits Float   @default(1.0)
+  syllabusJson  String  @default("[]")
+  prerequisites String?
+  isActive      Boolean @default(true)
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skill    CanonicalSkill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  sessions Session[]
+}
+
+model ExchangeCycle {
+  id         String    @id @default(cuid())
+  status     String    @default("PROPOSED")
+  matchScore Float     @default(0)
+  expiresAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  participants CycleParticipant[]
+  sessions     Session[]
+  chatRoom     ChatRoom?
+}
+
+model CycleParticipant {
+  id         String    @id @default(cuid())
+  cycleId    String
+  userId     String
+  accepted   Boolean   @default(false)
+  acceptedAt DateTime?
+
+  cycle ExchangeCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([cycleId, userId])
+}
+
+model Session {
+  id             String    @id @default(cuid())
+  cycleId        String?
+  providerId     String
+  receiverId     String
+  skillId        String
+  miniCourseId   String?
+  durationUnits  Float     @default(1.0)
+  tierMultiplier Float     @default(1.0)
+  creditAmount   Float     @default(1.0)
+  mode           String    @default("BOTH")
+  locationOrLink String?
+  scheduledAt    DateTime?
+  agendaJson     String    @default("[]")
+  sharedNotes    String?
+  startOtp       String
+  status         String    @default("SCHEDULED")
+  autoSettleAt   DateTime?
+  createdAt      DateTime  @default(now())
+
+  cycle         ExchangeCycle? @relation(fields: [cycleId], references: [id], onDelete: SetNull)
+  provider      User           @relation("ProviderSessions", fields: [providerId], references: [id])
+  receiver      User           @relation("ReceiverSessions", fields: [receiverId], references: [id])
+  skill         CanonicalSkill @relation(fields: [skillId], references: [id])
+  miniCourse    MiniCourse?    @relation(fields: [miniCourseId], references: [id], onDelete: SetNull)
+  ledgerEntries LedgerEntry[]
+  chatRoom      ChatRoom?
+  reviews       Review[]
+}
+
+model LedgerEntry {
+  id             String   @id @default(cuid())
+  userId         String
+  sessionId      String?
+  bucket         String
+  delta          Float
+  entryType      String
+  description    String
+  idempotencyKey String   @unique
+  createdAt      DateTime @default(now())
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session Session? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+}
+
+model ChatRoom {
+  id        String   @id @default(cuid())
+  cycleId   String?  @unique
+  sessionId String?  @unique
+  title     String
+  createdAt DateTime @default(now())
+
+  cycle    ExchangeCycle? @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  session  Session?       @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  messages ChatMessage[]
+}
+
+model ChatMessage {
+  id           String   @id @default(cuid())
+  roomId       String
+  senderId     String?
+  type         String   @default("TEXT")
+  content      String
+  metadataJson String?
+  createdAt    DateTime @default(now())
+
+  room   ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  sender User?    @relation(fields: [senderId], references: [id], onDelete: SetNull)
+}
+
+model Review {
+  id                  String   @id @default(cuid())
+  sessionId           String
+  reviewerId          String
+  revieweeId          String
+  rating              Int
+  comment             String?
+  isUniquePeerCounted Boolean  @default(true)
+  createdAt           DateTime @default(now())
+
+  session  Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  reviewer User    @relation("ReviewerReviews", fields: [reviewerId], references: [id])
+  reviewee User    @relation("RevieweeReviews", fields: [revieweeId], references: [id])
+}
+
+model UserBadge {
+  id         String   @id @default(cuid())
+  userId     String
+  badgeCode  String
+  unlockedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeCode])
+}

@@ -1,0 +1,22 @@
+"use client";
+
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig } from "framer-motion";
+import { useState } from "react";
+import { ToastProvider } from "./ui/toast";
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  const [client] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: { queries: { staleTime: 4000, refetchOnWindowFocus: false } },
+      })
+  );
+  return (
+    <QueryClientProvider client={client}>
+      <MotionConfig reducedMotion="user">
+        <ToastProvider>{children}</ToastProvider>
+      </MotionConfig>
+    </QueryClientProvider>
+  );
+}

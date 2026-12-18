@@ -1,0 +1,218 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #f3f6fa;
+  --surface: #ffffff;
+  --surface-muted: #e8eef6;
+  --ink: #111827;
+  --ink-soft: #475569;
+  --line: #cbd5e1;
+  --ink-border: #111827;
+  --ink-shadow: #111827;
+  --brand: #1d4ed8;
+  --brand-hover: #1e40af;
+  --brand-deep: #1e3a8a;
+  --brand-soft: #dbeafe;
+  --spark: #ea580c;
+  --spark-bright: #ff5c1b;
+  --spark-soft: #ffedd5;
+  --amber: #f59e0b;
+  --amber-ink: #b45309;
+  --amber-soft: #fef3c7;
+  --emerald: #059669;
+  --emerald-ink: #047857;
+  --emerald-soft: #d1fae5;
+  --rose: #e11d48;
+  --rose-ink: #be123c;
+  --rose-soft: #ffe4e6;
+  --glass: rgba(255, 255, 255, 0.84);
+  --glass-border: rgba(17, 24, 39, 0.16);
+  --shadow: 3px 3px 0px #111827;
+  --shadow-soft: 0 2px 6px rgba(17, 24, 39, 0.06);
+  --radius: 16px;
+}
+
+html.dark {
+  --canvas: #0a0f1c;
+  --surface: #121a2e;
+  --surface-muted: #1b2640;
+  --ink: #f8fafc;
+  --ink-soft: #94a3b8;
+  --line: #29354f;
+  --ink-border: #3b4b70;
+  --ink-shadow: #020617;
+  --brand: #3b82f6;
+  --brand-hover: #2563eb;
+  --brand-deep: #93c5fd;
+  --brand-soft: rgba(59, 130, 246, 0.18);
+  --spark: #fb923c;
+  --spark-bright: #ff6b2b;
+  --spark-soft: rgba(251, 146, 60, 0.18);
+  --amber: #f59e0b;
+  --amber-ink: #fbbf24;
+  --amber-soft: rgba(245, 158, 11, 0.18);
+  --emerald: #10b981;
+  --emerald-ink: #34d399;
+  --emerald-soft: rgba(16, 185, 129, 0.16);
+  --rose: #fb7185;
+  --rose-ink: #fda4af;
+  --rose-soft: rgba(244, 63, 94, 0.18);
+  --glass: rgba(18, 26, 46, 0.85);
+  --glass-border: rgba(148, 163, 184, 0.22);
+  --shadow: 3px 3px 0px #020617;
+  --shadow-soft: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-card: var(--surface);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-soft: var(--brand-soft);
+  --color-spark: var(--spark);
+  --color-spark-bright: var(--spark-bright);
+  --color-spark-soft: var(--spark-soft);
+  --color-amber: var(--amber);
+  --color-amber-ink: var(--amber-ink);
+  --color-amber-soft: var(--amber-soft);
+  --color-emerald: var(--emerald);
+  --color-emerald-ink: var(--emerald-ink);
+  --color-emerald-soft: var(--emerald-soft);
+  --color-rose: var(--rose);
+  --color-rose-ink: var(--rose-ink);
+  --color-rose-soft: var(--rose-soft);
+  --font-sans: var(--font-vazir);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-vazir), "Vazirmatn", system-ui, sans-serif;
+  background-image:
+    linear-gradient(to right, rgba(29, 78, 216, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(29, 78, 216, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+button,
+a {
+  cursor: pointer;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid var(--glass-border);
+}
+
+/* Neo-Brutalist Swiss Tactile Card */
+.card {
+  background: var(--surface);
+  border: 1.5px solid var(--ink-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.card-interactive:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px var(--ink-shadow);
+}
+
+.card-interactive:active {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 1.5px 1.5px 0px var(--ink-shadow);
+}
+
+.brutal-btn {
+  border: 1.5px solid var(--ink-border);
+  box-shadow: 2.5px 2.5px 0px var(--ink-shadow);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.brutal-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px var(--ink-shadow);
+}
+
+.brutal-btn:active:not(:disabled) {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 1px 1px 0px var(--ink-shadow);
+}
+
+.input-editorial {
+  width: 100%;
+  border-radius: 12px;
+  border: 1.5px solid var(--ink-border);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.65rem 0.85rem;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-editorial:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+:focus-visible {
+  outline: 2px solid var(--spark);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--spark-soft);
+  color: var(--ink);
+}
+
+@media print {
+  header,
+  aside,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
